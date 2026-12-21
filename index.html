@@ -65,7 +65,7 @@
     text-align: center;
     white-space: nowrap;
     /* START: pushed down by half the menu's height, so the title alone sits in the exact middle. */
-    transform: translateY(var(--drop, 0px));
+    transform: translateY(calc(var(--drop, 0px) - 2.5vh));   /* 2.5vh above true centre: the eye reads that as the middle */
     animation: fade 1.6s ease backwards;   /* fade only: a "rise" here would override the centring transform and the title would start at the top */
     cursor: pointer;
   }
