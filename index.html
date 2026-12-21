@@ -50,6 +50,8 @@
   .back { padding: .5em 1em; transition: color .3s, transform .3s; }
   .back:hover, .back:focus-visible { color: var(--accent); transform: translateY(-2px); }
   .page h2 { margin: 9vh 0 6vh; }
+  /* The tail of the J hangs far below the line, so it counts partly as the gap: pull the text up by part of that tail. */
+  #join h2 { margin-bottom: calc(6vh - 84 * var(--k)); }
   .page p { text-wrap: balance; max-width: 30em; margin: 0 0 1.1em; letter-spacing: .015em; font-size: clamp(1rem, 1.5vw + .4rem, 1.15rem); text-align: center; }
   .page .quiet { color: var(--soft); font-size: .95rem; }
   .page p a { border-bottom: 1px solid var(--accent); }
