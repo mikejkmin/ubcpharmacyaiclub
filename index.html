@@ -229,23 +229,27 @@
   if (document.fonts) document.fonts.ready.then(settle); else settle();
 
   var busy = false;
-  function swap(target, fromClick) {
+  function swap(target) {
     for (var i = 0; i < views.length; i++) views[i].classList.remove('on', 'fading');
     target.classList.add('on');
     if (target === home) measure();
     if (target !== home) openHome();
-    if (fromClick) { try { history.replaceState(null, '', '#' + target.id); } catch (err) {} }
   }
-  function show(id, fromClick) {
+  // animate: fade between pages.  push: add a step to the browser's history,
+  // so the phone or browser back button returns to the page before.
+  function show(id, animate, push) {
     var target = document.getElementById(id);
     if (!target || !target.classList.contains('view')) target = home;
     var current = document.querySelector('.view.on');
-    if (!fromClick || !current || current === target) { swap(target, fromClick); return; }
+    if (push && current !== target) {
+      try { history.pushState({ inSite: true }, '', '#' + target.id); } catch (err) {}
+    }
+    if (!animate || !current || current === target) { swap(target); return; }
     if (busy) return;
     busy = true;
     current.classList.add('fading');            // fade the old page out...
     setTimeout(function () {                    // ...then fade the new one in
-      swap(target, fromClick);
+      swap(target);
       busy = false;
     }, 450);
   }
@@ -256,7 +260,15 @@
     if (!link) return;
     e.preventDefault();
     e.stopPropagation();
-    show(link.getAttribute('href').slice(1), true);
+    var id = link.getAttribute('href').slice(1);
+    // "UBC Pharmacy AI Club" at the top of a page acts like the back button when you came from the menu.
+    if (id === 'home' && history.state && history.state.inSite) { history.back(); return; }
+    show(id, true, true);
+  });
+
+  // The browser or phone back / forward buttons.
+  window.addEventListener('popstate', function () {
+    show(location.hash.slice(1) || 'home', true, false);
   });
 
   // Click (or press Enter / Space) anywhere on the home screen and it opens.
