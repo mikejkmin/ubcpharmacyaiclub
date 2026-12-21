@@ -23,6 +23,20 @@
     --soft: #6B7C95;     /* quiet text */
     --k: min(0.37px, 0.0414vw);   /* size of the handwriting on the inner pages */
   }
+
+  /* =====================================================================
+     LOCKED LAYOUT. Do not change these unless you mean to move the
+     headings on every page. Everything else on the site can change freely.
+     ===================================================================== */
+  :root {
+    --head-top: 9vh;        /* from "UBC Pharmacy AI Club" down to the handwritten word */
+    --head-gap: 6vh;        /* from the handwritten word down to the first line of text */
+    --s-about: 1.05;        /* handwriting sizes, matched by eye so the letters look equal */
+    --s-events: 1.08;
+    --s-join: 1.15;
+    --join-down: 51;        /* "oin" sits high in its drawing: move it down to line up with the others */
+    --join-tuck: 84;        /* the J's tail counts partly as the gap below it */
+  }
   /* LOCK THE SCREEN. fixed + hidden + overscroll none = nothing can scroll or rubber-band. */
   html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
   body {
@@ -46,12 +60,19 @@
   .m { display: none; }          /* the line break that only phones use */
 
   /* ---------- INNER PAGES (same in both prototypes, kept exactly as you liked them) ---------- */
-  .page { padding: 6vh 24px 0; }
+  .page { padding: 6vh 0 0; }
+  /* Each page has two parts. The top part (back link + handwritten word) never moves.
+     New content always goes inside .page-body, below it. If it gets long, only the body scrolls. */
+  .page-head { flex: none; display: flex; flex-direction: column; align-items: center; padding: 0 24px; }
+  .page-body { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; padding: 0 24px 6vh;
+               display: flex; flex-direction: column; align-items: center;
+               overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .page-body::-webkit-scrollbar { display: none; }
   .back { padding: .5em 1em; transition: color .3s, transform .3s; }
   .back:hover, .back:focus-visible { color: var(--accent); transform: translateY(-2px); }
-  .page h2 { margin: 9vh 0 6vh; }
+  .page h2 { margin: var(--head-top) 0 var(--head-gap); }
   /* The tail of the J hangs far below the line, so it counts partly as the gap: pull the text up by part of that tail. */
-  #join h2 { margin-bottom: calc(6vh - 84 * var(--k)); }
+  #join h2 { margin-top: calc(var(--head-top) + var(--join-down) * var(--k)); margin-bottom: calc(var(--head-gap) - var(--join-tuck) * var(--k)); }
   .page p { text-wrap: balance; max-width: 30em; margin: 0 0 1.1em; letter-spacing: .015em; font-size: clamp(1rem, 1.5vw + .4rem, 1.15rem); text-align: center; }
   .page .quiet { color: var(--soft); font-size: .95rem; }
   .page p a { border-bottom: 1px solid var(--accent); }
@@ -100,7 +121,7 @@
 
   @media (prefers-reduced-motion: reduce) { #home h1, .ai { animation: none; } }
   @media (max-width: 600px) {
-    :root { --k: 0.32px; }   /* phones: handwriting keeps the same size next to the text as on a laptop */
+    :root { --k: 0.32px; }   /* LOCKED: phone handwriting size */   /* phones: handwriting keeps the same size next to the text as on a laptop */
     .m { display: inline; }
     #home h1 { font-size: clamp(2.2rem, 13vw, 4.4rem); }
     #home.open h1 { transform: none; }
@@ -149,27 +170,39 @@
 
 <!-- ABOUT: three lines, each arriving on its own beat. -->
 <section id="about" class="view page letter-page">
-  <a class="back" href="#home" aria-label="Back to home">UBC Pharmacy AI Club</a>
-  <h2 aria-label="About"><svg class="ink" aria-hidden="true" style="width:calc(426 * var(--k) * 1.050);height:calc(247 * var(--k) * 1.050)" viewBox="0 0 426 247"><use href="#ink-about"/></svg></h2>
+  <header class="page-head">
+    <a class="back" href="#home" aria-label="Back to home">UBC Pharmacy AI Club</a>
+    <h2 aria-label="About"><svg class="ink" aria-hidden="true" style="width:calc(426 * var(--k) * var(--s-about));height:calc(247 * var(--k) * var(--s-about))" viewBox="0 0 426 247"><use href="#ink-about"/></svg></h2>
+  </header>
+  <div class="page-body">
   <p class="big beat" style="--b:0">Somewhere between the hype and the worry,</p>
   <p class="big beat" style="--b:1">there's a quieter place.</p>
   <p class="big beat" style="--b:2">We try things out, and share what works.</p>
+  </div>
 </section>
 
 <!-- EVENTS -->
 <section id="events" class="view page">
-  <a class="back" href="#home" aria-label="Back to home">UBC Pharmacy AI Club</a>
-  <h2 aria-label="Events"><svg class="ink" aria-hidden="true" style="width:calc(337 * var(--k) * 1.296);height:calc(242 * var(--k) * 1.296)" viewBox="0 0 337 242"><use href="#ink-events"/></svg></h2>
+  <header class="page-head">
+    <a class="back" href="#home" aria-label="Back to home">UBC Pharmacy AI Club</a>
+    <h2 aria-label="Events"><svg class="ink" aria-hidden="true" style="width:calc(337 * var(--k) * var(--s-events));height:calc(242 * var(--k) * var(--s-events))" viewBox="0 0 337 242"><use href="#ink-events"/></svg></h2>
+  </header>
+  <div class="page-body">
   <p>Dates to be announced.</p>
   <p class="quiet">Notes from each workshop will be posted here afterwards.</p>
+  </div>
 </section>
 
 <!-- JOIN -->
 <section id="join" class="view page">
-  <a class="back" href="#home" aria-label="Back to home">UBC Pharmacy AI Club</a>
-  <h2 aria-label="Join"><svg class="ink" aria-hidden="true" style="width:calc(277 * var(--k) * 1.150);height:calc(299 * var(--k) * 1.150)" viewBox="0 0 277 299"><use href="#ink-join"/></svg></h2>
+  <header class="page-head">
+    <a class="back" href="#home" aria-label="Back to home">UBC Pharmacy AI Club</a>
+    <h2 aria-label="Join"><svg class="ink" aria-hidden="true" style="width:calc(277 * var(--k) * var(--s-join));height:calc(299 * var(--k) * var(--s-join))" viewBox="0 0 277 299"><use href="#ink-join"/></svg></h2>
+  </header>
+  <div class="page-body">
   <p>The general member sign-up form is coming soon.</p>
   <p class="quiet">Until then, find us on <a href="https://www.instagram.com/ubcpharmacyaiclub/">Instagram</a>.</p>
+  </div>
 </section>
 
 <script>
